@@ -23,6 +23,8 @@ import {
 } from './custom-properties.usecases';
 import { createPropertyDefinitionBodySchema } from './definitions/custom-property-definition.registry';
 import { createCustomPropertiesOptionsRepository } from './options/custom-properties-options.repository';
+import { selectCustomPropertyOptionNameSchema } from './options/custom-properties-options.schemas';
+import { addSelectOption } from './options/custom-properties-options.usecases';
 
 export function registerCustomPropertiesRoutes(context: RouteDefinitionContext) {
   setupCreatePropertyDefinitionRoute(context);
@@ -30,6 +32,7 @@ export function registerCustomPropertiesRoutes(context: RouteDefinitionContext) 
   setupGetPropertyDefinitionRoute(context);
   setupUpdatePropertyDefinitionRoute(context);
   setupDeletePropertyDefinitionRoute(context);
+  setupAddSelectOptionRoute(context);
 
   setupSetDocumentCustomPropertyValueRoute(context);
   setupDeleteDocumentCustomPropertyValueRoute(context);
@@ -156,6 +159,38 @@ function setupUpdatePropertyDefinitionRoute({ app, db }: RouteDefinitionContext)
       });
 
       return context.json({ propertyDefinition });
+    },
+  );
+}
+
+function setupAddSelectOptionRoute({ app, db }: RouteDefinitionContext) {
+  app.post(
+    '/api/organizations/:organizationId/custom-properties/:propertyDefinitionId/options',
+    requireAuthentication({ apiKeyPermissions: [API_KEY_PERMISSIONS.CUSTOM_PROPERTIES.UPDATE] }),
+    validateParams(
+      v.strictObject({
+        organizationId: organizationIdSchema,
+        propertyDefinitionId: customPropertyDefinitionIdSchema,
+      }),
+    ),
+    validateJsonBody(v.strictObject({ name: selectCustomPropertyOptionNameSchema })),
+    async (context) => {
+      const { userId } = getUser({ context });
+      const { organizationId, propertyDefinitionId } = context.req.valid('param');
+      const { name } = context.req.valid('json');
+
+      const organizationsRepository = createOrganizationsRepository({ db });
+      await ensureUserIsInOrganization({ userId, organizationId, organizationsRepository });
+
+      const { option, isCreated } = await addSelectOption({
+        propertyDefinitionId,
+        organizationId,
+        name,
+        customPropertiesRepository: createCustomPropertiesRepository({ db }),
+        customPropertiesOptionsRepository: createCustomPropertiesOptionsRepository({ db }),
+      });
+
+      return context.json({ option }, isCreated ? 201 : 200);
     },
   );
 }

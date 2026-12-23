@@ -11,3 +11,9 @@ export const createCustomPropertySelectOptionUnknownIdError = createErrorFactory
   code: 'custom_property_select_option.unknown_id',
   statusCode: 400,
 });
+
+export const createCustomPropertyOptionsNotSupportedError = createErrorFactory({
+  message: 'Options can only be added to select and multi-select properties.',
+  code: 'custom_property_definition.options_not_supported',
+  statusCode: 400,
+});

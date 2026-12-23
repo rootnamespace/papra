@@ -19,6 +19,7 @@ import { useI18n } from '@/modules/i18n/i18n.provider';
 import { fetchOrganizationMembers } from '@/modules/organizations/organizations.services';
 import { useI18nApiErrors } from '@/modules/shared/http/composables/i18n-api-errors';
 import { queryClient } from '@/modules/shared/query/query-client';
+import { cn } from '@/modules/shared/style/cn';
 import { useDebounce } from '@/modules/shared/utils/timing';
 import { Button } from '@/modules/ui/components/button';
 import { CalendarGrid } from '@/modules/ui/components/calendar';
@@ -44,6 +45,7 @@ import {
   rawPropertyValueAsUserArray,
 } from '../custom-properties.models';
 import {
+  addCustomPropertySelectOption,
   deleteDocumentCustomPropertyValue,
   setDocumentCustomPropertyValue,
 } from '../custom-properties.services';
@@ -304,10 +306,166 @@ const BooleanPropertyEditor: Component<{
   );
 };
 
+type OptionPickerItem =
+  | { type: 'option'; id: string; name: string }
+  | { type: 'add'; name: string };
+
+// Searchable option list with an "Add option" entry when the typed name has no exact match
+const OptionPicker: Component<{
+  options: { id: string; name: string }[];
+  isSelected: (optionId: string) => boolean;
+  showCheckboxes?: boolean;
+  onPick: (optionId: string) => void;
+  onAddOption: (name: string) => Promise<void>;
+}> = (props) => {
+  const { t } = useI18n();
+  const [getQuery, setQuery] = createSignal('');
+  const [getHighlightedIndex, setHighlightedIndex] = createSignal(0);
+  const [getIsAdding, setIsAdding] = createSignal(false);
+
+  const getTrimmedQuery = () => getQuery().trim();
+
+  const getItems = createMemo<OptionPickerItem[]>(() => {
+    const query = getTrimmedQuery().toLowerCase();
+    const matchingOptions = props.options.filter((option) =>
+      option.name.toLowerCase().includes(query),
+    );
+    const hasExactMatch = props.options.some((option) => option.name.toLowerCase() === query);
+
+    return [
+      ...matchingOptions.map((option) => ({ type: 'option' as const, ...option })),
+      ...(query !== '' && !hasExactMatch
+        ? [{ type: 'add' as const, name: getTrimmedQuery() }]
+        : []),
+    ];
+  });
+
+  const selectItem = async (item: OptionPickerItem) => {
+    if (item.type === 'option') {
+      props.onPick(item.id);
+      setQuery('');
+      return;
+    }
+
+    setIsAdding(true);
+    try {
+      await props.onAddOption(item.name);
+      setQuery('');
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  const handleKeyDown = async (event: KeyboardEvent) => {
+    const items = getItems();
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setHighlightedIndex((index) => (index + step + items.length) % Math.max(items.length, 1));
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const item = items[getHighlightedIndex()];
+
+      if (item && !getIsAdding()) {
+        await selectItem(item);
+      }
+    }
+  };
+
+  return (
+    <div class="flex flex-col gap-1">
+      <TextFieldRoot>
+        <TextField
+          autofocus
+          class="h-8 text-sm"
+          placeholder={t('documents.custom-properties.option-search-placeholder')}
+          value={getQuery()}
+          onInput={(e) => {
+            setQuery(e.currentTarget.value);
+            setHighlightedIndex(0);
+          }}
+          onKeyDown={handleKeyDown}
+          disabled={getIsAdding()}
+        />
+      </TextFieldRoot>
+
+      <div class="flex flex-col gap-1 max-h-60 overflow-y-auto">
+        <For each={getItems()}>
+          {(item, getIndex) => (
+            <button
+              type="button"
+              class={cn(
+                'flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-accent transition-colors text-left w-full',
+                {
+                  'bg-accent': getHighlightedIndex() === getIndex(),
+                  'text-muted-foreground': item.type === 'add',
+                },
+              )}
+              onMouseEnter={() => setHighlightedIndex(getIndex())}
+              onClick={async () => selectItem(item)}
+              disabled={getIsAdding()}
+            >
+              <Show
+                when={item.type === 'option' ? item : null}
+                fallback={
+                  <>
+                    <div
+                      class={cn(
+                        'size-4 flex-shrink-0',
+                        getIsAdding() ? 'i-tabler-loader-2 animate-spin' : 'i-tabler-plus',
+                      )}
+                    />
+                    <span class="truncate">
+                      {t('documents.custom-properties.add-option', { name: item.name })}
+                    </span>
+                  </>
+                }
+              >
+                {(getOption) => (
+                  <>
+                    <Show
+                      when={props.showCheckboxes}
+                      fallback={
+                        <div
+                          class={cn('i-tabler-check size-4 flex-shrink-0', {
+                            invisible: !props.isSelected(getOption().id),
+                          })}
+                        />
+                      }
+                    >
+                      <div
+                        class={`size-4 rounded border flex-shrink-0 flex items-center justify-center ${props.isSelected(getOption().id) ? 'bg-primary border-primary' : 'border-input'}`}
+                      >
+                        <Show when={props.isSelected(getOption().id)}>
+                          <div class="i-tabler-check size-3 text-primary-foreground" />
+                        </Show>
+                      </div>
+                    </Show>
+                    <span class="truncate">{getOption().name}</span>
+                  </>
+                )}
+              </Show>
+            </button>
+          )}
+        </For>
+        <Show when={getItems().length === 0}>
+          <span class="px-2 py-1.5 text-sm text-muted-foreground">
+            {t('documents.custom-properties.no-results')}
+          </span>
+        </Show>
+      </div>
+    </div>
+  );
+};
+
 const SelectPropertyEditor: Component<{
   value: SelectOption | null;
   options: { id: string; name: string }[];
   onSave: (value: string | null) => void;
+  onAddOption: (name: string) => Promise<{ id: string }>;
   isPending: boolean;
 }> = (props) => {
   const { t } = useI18n();
@@ -342,19 +500,17 @@ const SelectPropertyEditor: Component<{
         </Show>
         <div class="i-tabler-pencil size-4 text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" />
       </PopoverTrigger>
-      <PopoverContent class="w-48 p-2">
+      <PopoverContent class="w-56 p-2">
         <div class="flex flex-col gap-1">
-          <For each={props.options}>
-            {(option) => (
-              <button
-                type="button"
-                class={`flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-accent transition-colors text-left w-full${props.value?.optionId === option.id ? ' bg-accent' : ''}`}
-                onClick={() => handleSelect(option.id)}
-              >
-                {option.name}
-              </button>
-            )}
-          </For>
+          <OptionPicker
+            options={props.options}
+            isSelected={(optionId) => props.value?.optionId === optionId}
+            onPick={handleSelect}
+            onAddOption={async (name) => {
+              const option = await props.onAddOption(name);
+              handleSelect(option.id);
+            }}
+          />
           <Show when={props.value !== null}>
             <Separator class="my-1" />
             <button
@@ -376,6 +532,7 @@ const MultiSelectPropertyEditor: Component<{
   value: SelectOption[];
   options: { id: string; name: string }[];
   onSave: (value: string[]) => void;
+  onAddOption: (name: string) => Promise<{ id: string }>;
   isPending: boolean;
 }> = (props) => {
   const { t } = useI18n();
@@ -419,29 +576,21 @@ const MultiSelectPropertyEditor: Component<{
         </Show>
         <div class="i-tabler-pencil size-4 text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" />
       </PopoverTrigger>
-      <PopoverContent class="w-52 p-2">
+      <PopoverContent class="w-56 p-2">
         <div class="flex flex-col gap-1">
-          <For each={props.options}>
-            {(option) => {
-              const isSelected = () => selectedIds().includes(option.id);
-              return (
-                <button
-                  type="button"
-                  class="flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-accent transition-colors text-left w-full"
-                  onClick={() => toggleOption(option.id)}
-                >
-                  <div
-                    class={`size-4 rounded border flex-shrink-0 flex items-center justify-center ${isSelected() ? 'bg-primary border-primary' : 'border-input'}`}
-                  >
-                    <Show when={isSelected()}>
-                      <div class="i-tabler-check size-3 text-primary-foreground" />
-                    </Show>
-                  </div>
-                  {option.name}
-                </button>
-              );
+          <OptionPicker
+            options={props.options}
+            isSelected={(optionId) => selectedIds().includes(optionId)}
+            showCheckboxes
+            onPick={toggleOption}
+            onAddOption={async (name) => {
+              const option = await props.onAddOption(name);
+
+              if (!selectedIds().includes(option.id)) {
+                props.onSave([...selectedIds(), option.id]);
+              }
             }}
-          </For>
+          />
           <Show when={selectedIds().length > 0}>
             <Separator class="my-1" />
             <button
@@ -754,6 +903,7 @@ const PropertyValueEditor: Component<{
   documentId: string;
   organizationId: string;
 }> = (props) => {
+  const { t } = useI18n();
   const { getErrorMessage } = useI18nApiErrors();
 
   const mutation = useMutation(() => ({
@@ -783,6 +933,31 @@ const PropertyValueEditor: Component<{
 
   const save = (value: string | number | boolean | string[] | null) => {
     mutation.mutate(value);
+  };
+
+  const addOption = async (name: string) => {
+    try {
+      const { option } = await addCustomPropertySelectOption({
+        organizationId: props.organizationId,
+        propertyDefinitionId: props.definition.id,
+        name,
+      });
+
+      await queryClient.invalidateQueries({
+        queryKey: ['organizations', props.organizationId, 'custom-properties'],
+      });
+
+      return option;
+    } catch (error) {
+      createToast({
+        message: getErrorMessage({
+          error,
+          defaultMessage: t('documents.custom-properties.add-option-error'),
+        }),
+        type: 'error',
+      });
+      throw error;
+    }
   };
 
   return (
@@ -828,6 +1003,7 @@ const PropertyValueEditor: Component<{
           value={rawPropertyValueAsOption(props.rawValue)}
           options={props.definition.options}
           onSave={(optionId) => save(optionId)}
+          onAddOption={addOption}
           isPending={mutation.isPending}
         />
       </Match>
@@ -836,6 +1012,7 @@ const PropertyValueEditor: Component<{
           value={rawPropertyValueAsOptionArray(props.rawValue)}
           options={props.definition.options}
           onSave={(ids) => save(ids)}
+          onAddOption={addOption}
           isPending={mutation.isPending}
         />
       </Match>
@@ -888,6 +1065,10 @@ export const DocumentCustomPropertiesPanel: Component<{
       ),
   );
 
+  const getDefinitionById = createMemo(
+    () => new Map(definitions().map((definition) => [definition.id, definition])),
+  );
+
   const visibleDefinitions = createMemo(() =>
     getShowAll()
       ? definitions()
@@ -919,24 +1100,29 @@ export const DocumentCustomPropertiesPanel: Component<{
             </Show>
           </div>
         </div>
-        <For each={visibleDefinitions()}>
-          {(definition) => (
-            <>
-              <div class="py-1 pr-2 text-sm text-muted-foreground flex items-start">
-                <div class="flex items-center gap-2 whitespace-nowrap">
-                  <div class="i-tabler-tag size-4" />
-                  {definition.name}
-                </div>
-              </div>
-              <div class="py-1 pl-2 text-sm">
-                <PropertyValueEditor
-                  definition={definition}
-                  rawValue={getPropertyValue(definition.key)}
-                  documentId={props.document.id}
-                  organizationId={props.organizationId}
-                />
-              </div>
-            </>
+        {/* Keyed by id so refetched definitions (e.g. after adding an option) keep rows and open popovers mounted */}
+        <For each={visibleDefinitions().map(({ id }) => id)}>
+          {(definitionId) => (
+            <Show when={getDefinitionById().get(definitionId)}>
+              {(getDefinition) => (
+                <>
+                  <div class="py-1 pr-2 text-sm text-muted-foreground flex items-start">
+                    <div class="flex items-center gap-2 whitespace-nowrap">
+                      <div class="i-tabler-tag size-4" />
+                      {getDefinition().name}
+                    </div>
+                  </div>
+                  <div class="py-1 pl-2 text-sm">
+                    <PropertyValueEditor
+                      definition={getDefinition()}
+                      rawValue={getPropertyValue(getDefinition().key)}
+                      documentId={props.document.id}
+                      organizationId={props.organizationId}
+                    />
+                  </div>
+                </>
+              )}
+            </Show>
           )}
         </For>
       </>
