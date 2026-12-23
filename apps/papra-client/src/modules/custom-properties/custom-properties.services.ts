@@ -48,6 +48,7 @@ export async function createCustomPropertyDefinition({
     type: CustomPropertyType;
     options?: { name: string }[];
     currencyCode?: string;
+    hideIfEmpty?: boolean;
   };
 }) {
   const { propertyDefinition: created } = await apiClient<{
@@ -75,6 +76,7 @@ export async function updateCustomPropertyDefinition({
     description?: string;
     options?: { id?: string; name: string }[];
     currencyCode?: string;
+    hideIfEmpty?: boolean;
   };
 }) {
   const { propertyDefinition: updated } = await apiClient<{

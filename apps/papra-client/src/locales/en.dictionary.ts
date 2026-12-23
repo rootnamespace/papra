@@ -526,12 +526,17 @@ export const translations = {
   'custom-properties.form.currency.label': 'Currency',
   'custom-properties.form.currency.description':
     'Amounts for this property are expressed in this currency.',
+  'custom-properties.form.hide-if-empty.label': 'Hide if empty',
+  'custom-properties.form.hide-if-empty.description':
+    'When viewing a document, this property is hidden from the properties section if it has no value.',
   'custom-properties.form.cancel': 'Cancel',
   'custom-properties.form.save-error':
     'An error occurred while saving the property definition. Please try again.',
 
   'documents.custom-properties.section-title': 'Properties',
   'documents.custom-properties.no-value': 'Not set',
+  'documents.custom-properties.show-all': 'Show all ({{ count }} hidden)',
+  'documents.custom-properties.hide-empty': 'Hide empty',
   'documents.custom-properties.text-placeholder': 'Enter a value...',
   'documents.custom-properties.save': 'Save',
   'documents.custom-properties.clear': 'Clear',

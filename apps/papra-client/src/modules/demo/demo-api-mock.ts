@@ -1255,6 +1255,7 @@ const inMemoryApiMock: Record<string, { handler: any }> = {
         description: (get(body, ['description']) ?? null) as string | null,
         type: get(body, ['type']) as string,
         displayOrder: existingDefinitions.length,
+        hideIfEmpty: (get(body, ['hideIfEmpty']) ?? false) as boolean,
         config: get(body, ['currencyCode'])
           ? { currencyCode: get(body, ['currencyCode']) as string }
           : null,

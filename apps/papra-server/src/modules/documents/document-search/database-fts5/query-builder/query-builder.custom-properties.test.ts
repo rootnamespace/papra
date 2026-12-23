@@ -23,6 +23,7 @@ describe('query-builder - custom properties', async () => {
       type: 'boolean',
       config: null,
       displayOrder: 0,
+      hideIfEmpty: false,
       createdAt: new Date(),
       updatedAt: new Date(),
       ...overrides,
