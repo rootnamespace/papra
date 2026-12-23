@@ -25,6 +25,7 @@ export type CustomPropertyDefinition = {
   description?: string | null;
   type: CustomPropertyType;
   displayOrder: number;
+  hideIfEmpty: boolean;
   config?: Record<string, unknown> | null;
   options: CustomPropertySelectOption[];
   createdAt: Date;

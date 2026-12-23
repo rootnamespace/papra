@@ -9,6 +9,12 @@ import { createForm } from '@/modules/shared/form/form';
 import { useI18nApiErrors } from '@/modules/shared/http/composables/i18n-api-errors';
 import { Button } from '@/modules/ui/components/button';
 import {
+  Checkbox,
+  CheckboxControl,
+  CheckboxDescription,
+  CheckboxLabel,
+} from '@/modules/ui/components/checkbox';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -42,6 +48,7 @@ export type PropertyDefinitionDraft = {
   type: CustomPropertyType;
   options?: OptionDraft[];
   currencyCode?: string;
+  hideIfEmpty?: boolean;
 };
 
 export const CustomPropertyDefinitionForm: Component<{
@@ -63,7 +70,7 @@ export const CustomPropertyDefinitionForm: Component<{
   };
 
   const { form, Form, Field, FieldArray, createFormError } = createForm({
-    onSubmit: async ({ name, description, type, options, currencyCode }) => {
+    onSubmit: async ({ name, description, type, options, currencyCode, hideIfEmpty }) => {
       // TODO: make a discriminated union of the form values based on the type to avoid having to do this kind of validation
       if ((!options || options.length === 0) && SELECT_LIKE_TYPES.includes(type)) {
         throw createFormError({ message: t('custom-properties.form.options.validation.required') });
@@ -77,6 +84,7 @@ export const CustomPropertyDefinitionForm: Component<{
             type,
             options,
             currencyCode: type === 'currency' ? currencyCode : undefined,
+            hideIfEmpty,
           },
         });
       } catch (error) {
@@ -115,6 +123,7 @@ export const CustomPropertyDefinitionForm: Component<{
         [],
       ),
       currencyCode: v.picklist(CURRENCY_CODES),
+      hideIfEmpty: v.boolean(),
     }),
     initialValues: {
       name: props.propertyDefinition?.name ?? '',
@@ -127,6 +136,7 @@ export const CustomPropertyDefinitionForm: Component<{
         (props.propertyDefinition &&
           getDefinitionCurrencyCode({ definition: props.propertyDefinition })) ??
         DEFAULT_CURRENCY_CODE,
+      hideIfEmpty: props.propertyDefinition?.hideIfEmpty ?? false,
     },
   });
 
@@ -299,6 +309,26 @@ export const CustomPropertyDefinitionForm: Component<{
           )}
         </FieldArray>
       </Show>
+
+      <Field name="hideIfEmpty" type="boolean">
+        {(field) => (
+          <Checkbox
+            class="flex items-start gap-2 mt-6"
+            checked={field.value ?? false}
+            onChange={(checked) => setValue(form, 'hideIfEmpty', checked)}
+          >
+            <CheckboxControl class="mt-0.5" />
+            <div class="flex flex-col gap-1">
+              <CheckboxLabel class="text-sm font-medium leading-none">
+                {t('custom-properties.form.hide-if-empty.label')}
+              </CheckboxLabel>
+              <CheckboxDescription class="text-sm text-muted-foreground">
+                {t('custom-properties.form.hide-if-empty.description')}
+              </CheckboxDescription>
+            </div>
+          </Checkbox>
+        )}
+      </Field>
 
       <div class="flex justify-end mt-8 gap-2">
         <Button

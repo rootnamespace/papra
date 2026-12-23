@@ -143,6 +143,7 @@ async function createPropertyDefinition({
     description?: string | null;
     type: CustomPropertyType;
     displayOrder?: number;
+    hideIfEmpty?: boolean;
     config?: Record<string, unknown>;
   };
   db: Database;
@@ -157,6 +158,7 @@ async function createPropertyDefinition({
         description: definition.description,
         type: definition.type,
         displayOrder: definition.displayOrder,
+        hideIfEmpty: definition.hideIfEmpty,
         config: definition.config,
       })
       .returning(),
@@ -190,6 +192,7 @@ async function updatePropertyDefinition({
   name,
   description,
   displayOrder,
+  hideIfEmpty,
   config,
   db,
 }: {
@@ -198,6 +201,7 @@ async function updatePropertyDefinition({
   name?: string;
   description?: string | null;
   displayOrder?: number;
+  hideIfEmpty?: boolean;
   config?: Record<string, unknown>;
   db: Database;
 }) {
@@ -210,6 +214,7 @@ async function updatePropertyDefinition({
           key: isDefined(name) ? generatePropertyKey({ name }) : undefined,
           description,
           displayOrder,
+          hideIfEmpty,
           config,
         }),
       )

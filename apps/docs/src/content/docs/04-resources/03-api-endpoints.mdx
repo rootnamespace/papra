@@ -369,6 +369,7 @@ Create a new custom property definition in the organization.
   - `options`: (optional, only valid for type `select` and `multi_select`): list of options
     - `name`: Name of the option
   - `currencyCode`: (required for type `currency`) The ISO 4217 currency code of the amounts, e.g. `EUR` or `USD`. Stored in the definition `config`.
+  - `hideIfEmpty`: (optional, default `false`) Hide the property from the document properties section in the app when it has no value.
 - Response (JSON)
   - `propertyDefinition`: The created custom property definition.
 

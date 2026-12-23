@@ -37,6 +37,7 @@ import { Switch, SwitchControl, SwitchThumb } from '@/modules/ui/components/swit
 import { TextField, TextFieldRoot } from '@/modules/ui/components/textfield';
 import {
   getDefinitionCurrencyCode,
+  isEmptyPropertyValue,
   rawPropertyValueAsOption,
   rawPropertyValueAsOptionArray,
   rawPropertyValueAsRelatedDocumentArray,
@@ -873,16 +874,52 @@ export const DocumentCustomPropertiesPanel: Component<{
   );
   const getPropertyValue = (key: string) => getPropertyValueByKey()[key] ?? null;
 
+  const [getShowAll, setShowAll] = createSignal(false);
+
+  const getHiddenEmptyDefinitionIds = createMemo(
+    () =>
+      new Set(
+        definitions()
+          .filter(
+            (definition) =>
+              definition.hideIfEmpty && isEmptyPropertyValue(getPropertyValue(definition.key)),
+          )
+          .map((definition) => definition.id),
+      ),
+  );
+
+  const visibleDefinitions = createMemo(() =>
+    getShowAll()
+      ? definitions()
+      : definitions().filter((definition) => !getHiddenEmptyDefinitionIds().has(definition.id)),
+  );
+
   return (
     <Show when={definitions().length > 0}>
       <>
         <div class="col-span-2 mt-4">
           <Separator class="mb-3" />
-          <p class="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
-            {t('documents.custom-properties.section-title')}
-          </p>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <p class="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              {t('documents.custom-properties.section-title')}
+            </p>
+            <Show when={getHiddenEmptyDefinitionIds().size > 0}>
+              <Button
+                variant="link"
+                size="sm"
+                class="h-auto p-0 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setShowAll(!getShowAll())}
+              >
+                {getShowAll()
+                  ? t('documents.custom-properties.hide-empty')
+                  : t('documents.custom-properties.show-all', {
+                      count: getHiddenEmptyDefinitionIds().size,
+                    })}
+              </Button>
+            </Show>
+          </div>
         </div>
-        <For each={definitions()}>
+        <For each={visibleDefinitions()}>
           {(definition) => (
             <>
               <div class="py-1 pr-2 text-sm text-muted-foreground flex items-start">
