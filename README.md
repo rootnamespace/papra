@@ -27,6 +27,20 @@
   <a href="https://dashboard.papra.app">Managed instance</a> -->
 </p>
 
+> [!NOTE]
+> **This is a modified fork of [Papra](https://github.com/papra-hq/papra), maintained by Jess Carlos.** It is not
+> affiliated with or endorsed by the Papra project. Please report problems with this fork here, not to upstream.
+>
+> **Changes from upstream** (since December 2026):
+> - **Currency** custom property type, with the currency set per property
+> - **Hide if empty** option for custom properties on the document page
+> - **Document requests**: public upload links with optional password, expiration date, file limit and automatic tags
+> - **Add options** to select and multi-select properties directly from the document page
+>
+> **AI disclosure:** the code for these changes was largely written with Claude (Anthropic's AI assistant)
+> through Claude Code, and reviewed and tested by the fork maintainer. Upstream Papra code is unchanged
+> apart from what these features required.
+
 ## Introduction
 
 **Papra** is a minimalistic document management and archiving platform. It is designed to be simple to use and accessible to everyone. Papra is a platform for long-term document storage and management, like a digital archive for your documents.
