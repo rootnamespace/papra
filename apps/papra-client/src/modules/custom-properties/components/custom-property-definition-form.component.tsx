@@ -18,6 +18,7 @@ import {
 import { TextArea } from '@/modules/ui/components/textarea';
 import { TextField, TextFieldLabel, TextFieldRoot } from '@/modules/ui/components/textfield';
 import { PROPERTY_TYPE_LABEL_I18N_KEYS } from '../custom-properties.constants';
+import { getDefinitionCurrencyCode } from '../custom-properties.models';
 
 const PROPERTY_TYPES: CustomPropertyType[] = [
   'text',
@@ -28,8 +29,11 @@ const PROPERTY_TYPES: CustomPropertyType[] = [
   'multi_select',
   'user_relation',
   'document_relation',
+  'currency',
 ];
 const SELECT_LIKE_TYPES: CustomPropertyType[] = ['select', 'multi_select'];
+const CURRENCY_CODES = Intl.supportedValuesOf('currency');
+const DEFAULT_CURRENCY_CODE = 'USD';
 
 type OptionDraft = { id?: string; name: string };
 export type PropertyDefinitionDraft = {
@@ -37,6 +41,7 @@ export type PropertyDefinitionDraft = {
   description?: string;
   type: CustomPropertyType;
   options?: OptionDraft[];
+  currencyCode?: string;
 };
 
 export const CustomPropertyDefinitionForm: Component<{
@@ -47,10 +52,18 @@ export const CustomPropertyDefinitionForm: Component<{
 }> = (props) => {
   const hasExistingType = () => Boolean(props.propertyDefinition?.type);
   const { getErrorMessage } = useI18nApiErrors();
-  const { t } = useI18n();
+  const { t, getLocale } = useI18n();
+
+  const getCurrencyLabel = (currencyCode: string) => {
+    const currencyName = new Intl.DisplayNames(getLocale(), { type: 'currency' }).of(currencyCode);
+
+    return currencyName && currencyName !== currencyCode
+      ? `${currencyCode} - ${currencyName}`
+      : currencyCode;
+  };
 
   const { form, Form, Field, FieldArray, createFormError } = createForm({
-    onSubmit: async ({ name, description, type, options }) => {
+    onSubmit: async ({ name, description, type, options, currencyCode }) => {
       // TODO: make a discriminated union of the form values based on the type to avoid having to do this kind of validation
       if ((!options || options.length === 0) && SELECT_LIKE_TYPES.includes(type)) {
         throw createFormError({ message: t('custom-properties.form.options.validation.required') });
@@ -63,6 +76,7 @@ export const CustomPropertyDefinitionForm: Component<{
             description,
             type,
             options,
+            currencyCode: type === 'currency' ? currencyCode : undefined,
           },
         });
       } catch (error) {
@@ -100,6 +114,7 @@ export const CustomPropertyDefinitionForm: Component<{
         ),
         [],
       ),
+      currencyCode: v.picklist(CURRENCY_CODES),
     }),
     initialValues: {
       name: props.propertyDefinition?.name ?? '',
@@ -108,6 +123,10 @@ export const CustomPropertyDefinitionForm: Component<{
       options: props.propertyDefinition?.options?.map((o) => ({ id: o.id, name: o.name })) ?? [
         { name: '' },
       ],
+      currencyCode:
+        (props.propertyDefinition &&
+          getDefinitionCurrencyCode({ definition: props.propertyDefinition })) ??
+        DEFAULT_CURRENCY_CODE,
     },
   });
 
@@ -185,6 +204,40 @@ export const CustomPropertyDefinitionForm: Component<{
 
       <Show when={hasExistingType()}>
         <p class="text-xs text-muted-foreground">{t('custom-properties.form.type.immutable')}</p>
+      </Show>
+
+      <Show when={currentType() === 'currency'}>
+        <Field name="currencyCode">
+          {(field) => (
+            <div class="flex flex-col gap-1 mt-6">
+              <label class="text-sm font-medium" for="currencyCode">
+                {t('custom-properties.form.currency.label')}
+              </label>
+              <p class="mb-1 text-sm text-muted-foreground">
+                {t('custom-properties.form.currency.description')}
+              </p>
+              <Select
+                id="currencyCode"
+                defaultValue={field.value ?? DEFAULT_CURRENCY_CODE}
+                onChange={(value) => value && setValue(form, 'currencyCode', value)}
+                options={CURRENCY_CODES}
+                itemComponent={(itemProps) => (
+                  <SelectItem item={itemProps.item}>
+                    {getCurrencyLabel(itemProps.item.rawValue)}
+                  </SelectItem>
+                )}
+              >
+                <SelectTrigger class="w-full">
+                  <SelectValue<string>>
+                    {(state) => getCurrencyLabel(state.selectedOption())}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent />
+              </Select>
+              {field.error && <div class="text-red-500 text-sm">{field.error}</div>}
+            </div>
+          )}
+        </Field>
       </Show>
 
       <Show when={isSelectLike()}>

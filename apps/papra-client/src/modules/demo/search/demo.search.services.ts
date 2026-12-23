@@ -259,7 +259,8 @@ function buildCustomPropertyFilterCondition({
 
         return prop.value === boolValue;
       }
-      case 'number': {
+      case 'number':
+      case 'currency': {
         const numValue = Number(value);
 
         if (Number.isNaN(numValue)) {

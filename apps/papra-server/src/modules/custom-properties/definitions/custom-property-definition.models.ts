@@ -83,6 +83,16 @@ export type CustomPropertyTypeDefinitionInput<
     createExtraSchema?: CreateExtraSchema;
     updateExtraSchema?: UpdateExtraSchema;
 
+    // Type-specific settings persisted in the definition `config` column
+    buildCreateConfig?: (args: {
+      apiInput: BaseCreateFields<TypeName> & InferExtraFields<CreateExtraSchema>;
+    }) => Record<string, unknown>;
+
+    buildUpdateConfig?: (args: {
+      apiInput: BaseUpdateFields & InferExtraFields<UpdateExtraSchema>;
+      existingConfig: Record<string, unknown> | null;
+    }) => Record<string, unknown> | undefined;
+
     onCreate?: (args: {
       apiInput: BaseCreateFields<TypeName> & InferExtraFields<CreateExtraSchema>;
       propertyDefinition: CustomPropertyDefinition;
@@ -126,6 +136,13 @@ export type CustomPropertyTypeDefinition = {
     updateExtraSchema?: v.ObjectSchema<v.ObjectEntries, undefined>;
     createPropertySchema: v.GenericSchema;
     updatePropertySchema: v.GenericSchema;
+    buildCreateConfig?: (args: {
+      apiInput: BaseCreateFields<string> & Record<string, unknown>;
+    }) => Record<string, unknown>;
+    buildUpdateConfig?: (args: {
+      apiInput: BaseUpdateFields & Record<string, unknown>;
+      existingConfig: Record<string, unknown> | null;
+    }) => Record<string, unknown> | undefined;
     onCreate?: (args: {
       apiInput: BaseCreateFields<string> & Record<string, unknown>;
       propertyDefinition: CustomPropertyDefinition;

@@ -36,6 +36,10 @@ export async function createPropertyDefinition({
     throw createOrganizationCustomPropertyLimitReachedError();
   }
 
+  const customPropertyTypeDefinition = getCustomPropertyTypeDefinition({
+    type: definition.type,
+  });
+
   const { propertyDefinition } = await customPropertiesRepository.createPropertyDefinition({
     definition: {
       organizationId,
@@ -43,11 +47,8 @@ export async function createPropertyDefinition({
       description: definition.description,
       displayOrder: definition.displayOrder,
       type: definition.type,
+      config: customPropertyTypeDefinition.definition.buildCreateConfig?.({ apiInput: definition }),
     },
-  });
-
-  const customPropertyTypeDefinition = getCustomPropertyTypeDefinition({
-    type: propertyDefinition.type,
   });
 
   await customPropertyTypeDefinition.definition.onCreate?.({
@@ -100,6 +101,10 @@ export async function updatePropertyDefinition({
     name: definition.name,
     description: definition.description,
     displayOrder: definition.displayOrder,
+    config: customPropertyTypeDefinition.definition.buildUpdateConfig?.({
+      apiInput: definition,
+      existingConfig: existingDefinition.config,
+    }),
   });
 
   await customPropertyTypeDefinition.definition.onUpdate?.({

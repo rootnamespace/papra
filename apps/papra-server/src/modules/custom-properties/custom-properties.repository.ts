@@ -143,6 +143,7 @@ async function createPropertyDefinition({
     description?: string | null;
     type: CustomPropertyType;
     displayOrder?: number;
+    config?: Record<string, unknown>;
   };
   db: Database;
 }) {
@@ -156,6 +157,7 @@ async function createPropertyDefinition({
         description: definition.description,
         type: definition.type,
         displayOrder: definition.displayOrder,
+        config: definition.config,
       })
       .returning(),
   );
@@ -188,6 +190,7 @@ async function updatePropertyDefinition({
   name,
   description,
   displayOrder,
+  config,
   db,
 }: {
   propertyDefinitionId: string;
@@ -195,6 +198,7 @@ async function updatePropertyDefinition({
   name?: string;
   description?: string | null;
   displayOrder?: number;
+  config?: Record<string, unknown>;
   db: Database;
 }) {
   const [result, error] = await safely(
@@ -206,6 +210,7 @@ async function updatePropertyDefinition({
           key: isDefined(name) ? generatePropertyKey({ name }) : undefined,
           description,
           displayOrder,
+          config,
         }),
       )
       .where(

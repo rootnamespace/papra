@@ -56,3 +56,13 @@ export function rawPropertyValueAsRelatedDocumentArray(
       typeof v.name === 'string',
   );
 }
+
+export function getDefinitionCurrencyCode({
+  definition,
+}: {
+  definition: { config?: Record<string, unknown> | null };
+}): string | undefined {
+  const currencyCode = definition.config?.currencyCode;
+
+  return typeof currencyCode === 'string' ? currencyCode : undefined;
+}

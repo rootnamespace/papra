@@ -1255,6 +1255,9 @@ const inMemoryApiMock: Record<string, { handler: any }> = {
         description: (get(body, ['description']) ?? null) as string | null,
         type: get(body, ['type']) as string,
         displayOrder: existingDefinitions.length,
+        config: get(body, ['currencyCode'])
+          ? { currencyCode: get(body, ['currencyCode']) as string }
+          : null,
         options: ((get(body, ['options']) as { name: string }[]) ?? []).map((option, index) => ({
           id: createId({ prefix: 'opt' }),
           name: option.name,
@@ -1303,7 +1306,12 @@ const inMemoryApiMock: Record<string, { handler: any }> = {
 
       assert(propertyDefinition, { status: 404 });
 
-      const updatedDefinition = Object.assign(propertyDefinition, body, { updatedAt: new Date() });
+      const { currencyCode, ...rest } = body as { currencyCode?: string };
+
+      const updatedDefinition = Object.assign(propertyDefinition, rest, {
+        ...(currencyCode ? { config: { ...propertyDefinition.config, currencyCode } } : {}),
+        updatedAt: new Date(),
+      });
 
       await customPropertyDefinitionStorage.setItem(propertyDefinitionId, updatedDefinition);
 
