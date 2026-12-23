@@ -83,7 +83,7 @@ export const CustomPropertyDefinitionForm: Component<{
             description,
             type,
             options,
-            currencyCode: type === 'currency' ? currencyCode : undefined,
+            currencyCode: type === 'currency' ? (currencyCode ?? DEFAULT_CURRENCY_CODE) : undefined,
             hideIfEmpty,
           },
         });
@@ -122,7 +122,8 @@ export const CustomPropertyDefinitionForm: Component<{
         ),
         [],
       ),
-      currencyCode: v.picklist(CURRENCY_CODES),
+      // Only registered while the currency field is shown, i.e. for the currency type
+      currencyCode: v.optional(v.picklist(CURRENCY_CODES)),
       hideIfEmpty: v.boolean(),
     }),
     initialValues: {
