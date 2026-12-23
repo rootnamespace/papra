@@ -46,6 +46,7 @@ export async function createPropertyDefinition({
       name: definition.name,
       description: definition.description,
       displayOrder: definition.displayOrder,
+      hideIfEmpty: definition.hideIfEmpty,
       type: definition.type,
       config: customPropertyTypeDefinition.definition.buildCreateConfig?.({ apiInput: definition }),
     },
@@ -101,6 +102,7 @@ export async function updatePropertyDefinition({
     name: definition.name,
     description: definition.description,
     displayOrder: definition.displayOrder,
+    hideIfEmpty: definition.hideIfEmpty,
     config: customPropertyTypeDefinition.definition.buildUpdateConfig?.({
       apiInput: definition,
       existingConfig: existingDefinition.config,

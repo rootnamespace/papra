@@ -66,3 +66,12 @@ export function getDefinitionCurrencyCode({
 
   return typeof currencyCode === 'string' ? currencyCode : undefined;
 }
+
+export function isEmptyPropertyValue(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}

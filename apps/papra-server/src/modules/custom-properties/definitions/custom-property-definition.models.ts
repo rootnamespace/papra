@@ -61,12 +61,14 @@ type BaseCreateFields<TypeName extends string> = {
   name: string;
   description?: string;
   displayOrder?: number;
+  hideIfEmpty?: boolean;
 };
 
 export type BaseUpdateFields = {
   name?: string;
   description?: string | null;
   displayOrder?: number;
+  hideIfEmpty?: boolean;
 };
 
 type InferExtraFields<T> = T extends v.GenericSchema ? v.InferOutput<T> : Record<string, never>;
@@ -179,12 +181,14 @@ const baseCreatePropertySchema = v.object({
   name: customPropertyDefinitionNameSchema,
   description: v.optional(customPropertyDefinitionDescriptionSchema),
   displayOrder: v.optional(customPropertyDefinitionDisplayOrderSchema),
+  hideIfEmpty: v.optional(v.boolean()),
 });
 
 const baseUpdatePropertySchema = v.object({
   name: v.optional(customPropertyDefinitionNameSchema),
   description: v.optional(v.nullable(customPropertyDefinitionDescriptionSchema)),
   displayOrder: v.optional(customPropertyDefinitionDisplayOrderSchema),
+  hideIfEmpty: v.optional(v.boolean()),
 });
 
 type BaseCreateEntries = typeof baseCreatePropertySchema.entries;

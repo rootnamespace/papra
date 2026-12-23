@@ -27,6 +27,7 @@ export const customPropertyDefinitionsTable = sqliteTable('custom_property_defin
   }).notNull(),
   config: text('config', { mode: 'json' }).$type<Record<string, unknown>>(),
   displayOrder: integer('display_order').notNull().default(0),
+  hideIfEmpty: integer('hide_if_empty', { mode: 'boolean' }).notNull().default(false),
 });
 
 export const documentCustomPropertyValuesTable = sqliteTable('document_custom_property_values', {

@@ -128,6 +128,7 @@ export async function seedDemoStorage() {
     description: fixture.description ?? null,
     type: fixture.type,
     displayOrder: index,
+    hideIfEmpty: false,
     options: fixture.options ?? [],
     createdAt: lastMonth,
     updatedAt: lastMonth,
