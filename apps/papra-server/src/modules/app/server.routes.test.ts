@@ -1,6 +1,7 @@
 import { inspectRoutes } from 'hono/dev';
 import { describe, expect, test } from 'vitest';
 import { overrideConfig } from '../config/config.test-utils';
+import { DOCUMENT_REQUEST_TOKEN_LENGTH } from '../document-requests/document-requests.constants';
 import { SHARE_LINK_TOKEN_LENGTH } from '../document-share-links/document-share-links.constants';
 import { createInMemoryDatabase } from './database/database.test-utils';
 import { createServer } from './server';
@@ -22,6 +23,8 @@ function setValidParams(path: string) {
     .replaceAll(':optionId', 'cpso_222222222222222222222222')
     .replaceAll(':shareLinkId', 'dsl_333333333333333333333333')
     .replaceAll(':shareLinkToken', 't'.repeat(SHARE_LINK_TOKEN_LENGTH))
+    .replaceAll(':documentRequestId', 'dreq_555555555555555555555555')
+    .replaceAll(':documentRequestToken', 'r'.repeat(DOCUMENT_REQUEST_TOKEN_LENGTH))
     .replaceAll(':documentViewId', 'dv_444444444444444444444444')
     .replaceAll(':planEntitlementId', 'pla_ent_555555555555555555555555')
     .replaceAll(':type', 'selfhst-premium');
@@ -50,6 +53,11 @@ describe('server routes', () => {
       'GET /api/share-links/:shareLinkToken/document',
       'POST /api/share-links/:shareLinkToken/verify',
       'GET /api/share-links/:shareLinkToken/document/file',
+
+      // Document request public upload
+      'GET /api/document-requests/:documentRequestToken',
+      'POST /api/document-requests/:documentRequestToken/verify',
+      'POST /api/document-requests/:documentRequestToken/upload',
     ];
 
     // Excluding auth routes that are managed by better-auth

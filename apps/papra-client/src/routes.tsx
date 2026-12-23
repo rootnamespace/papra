@@ -16,6 +16,8 @@ import { ResetPasswordPage } from './modules/auth/pages/reset-password.page';
 import { CreateCustomPropertyPage } from './modules/custom-properties/pages/create-custom-property.page';
 import { CustomPropertiesPage } from './modules/custom-properties/pages/custom-properties-list.page';
 import { UpdateCustomPropertyPage } from './modules/custom-properties/pages/update-custom-property.page';
+import { DocumentRequestsPage } from './modules/document-requests/pages/document-requests.page';
+import { PublicDocumentRequestPage } from './modules/document-requests/pages/public-document-request.page';
 import { OrganizationShareLinksPage } from './modules/document-share-links/pages/organization-share-links.page';
 import { SharedDocumentPage } from './modules/document-share-links/pages/shared-document.page';
 import { DocumentViewPage } from './modules/document-views/pages/document-view.page';
@@ -175,6 +177,10 @@ export const routes: RouteDefinition[] = [
                     component: OrganizationShareLinksPage,
                   },
                   {
+                    path: '/document-requests',
+                    component: DocumentRequestsPage,
+                  },
+                  {
                     path: '/tagging-rules/create',
                     component: CreateTaggingRulePage,
                   },
@@ -319,6 +325,11 @@ export const routes: RouteDefinition[] = [
     // Public document share page — accessible to anyone (logged in or not), no auth guard.
     path: '/share/:token',
     component: SharedDocumentPage,
+  },
+  {
+    // Public document request upload page — accessible to anyone (logged in or not), no auth guard.
+    path: '/request/:token',
+    component: PublicDocumentRequestPage,
   },
   {
     path: '*404',

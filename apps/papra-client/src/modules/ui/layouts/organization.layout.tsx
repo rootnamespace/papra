@@ -145,6 +145,11 @@ const OrganizationLayoutSideNav: Component = () => {
           href: `/organizations/${params.organizationId}/share-links`,
         },
         {
+          label: t('layout.menu.document-requests'),
+          icon: 'i-tabler-file-upload',
+          href: `/organizations/${params.organizationId}/document-requests`,
+        },
+        {
           label: t('layout.menu.members'),
           icon: 'i-tabler-users',
           href: `/organizations/${params.organizationId}/members`,
