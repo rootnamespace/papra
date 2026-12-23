@@ -1,7 +1,7 @@
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { Database } from '../../app/database/database.types';
 import { injectArguments } from '@corentinth/chisels';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { generatePropertyKey } from '../custom-properties.repository.models';
 import { createCustomPropertySelectOptionUnknownIdError } from './custom-properties-options.errors';
 import { customPropertySelectOptionsTable } from './custom-properties-options.table';
@@ -15,6 +15,8 @@ export function createCustomPropertiesOptionsRepository({ db }: { db: Database }
     {
       getSelectOption,
       getSelectOptions,
+      getSelectOptionByKey,
+      createSelectOption,
       syncSelectOptions,
     },
     { db },
@@ -67,6 +69,51 @@ async function getSelectOptions({
   return {
     options,
   };
+}
+
+async function getSelectOptionByKey({
+  key,
+  propertyDefinitionId,
+  db,
+}: {
+  key: string;
+  propertyDefinitionId: string;
+  db: Database;
+}) {
+  const [option] = await db
+    .select()
+    .from(customPropertySelectOptionsTable)
+    .where(
+      and(
+        eq(customPropertySelectOptionsTable.key, key),
+        eq(customPropertySelectOptionsTable.propertyDefinitionId, propertyDefinitionId),
+      ),
+    );
+
+  return { option };
+}
+
+// Appends a single option after the existing ones, leaving them untouched
+async function createSelectOption({
+  name,
+  propertyDefinitionId,
+  db,
+}: {
+  name: string;
+  propertyDefinitionId: string;
+  db: Database;
+}) {
+  const [option] = await db
+    .insert(customPropertySelectOptionsTable)
+    .values({
+      propertyDefinitionId,
+      name,
+      key: generatePropertyKey({ name }),
+      displayOrder: sql`(SELECT COALESCE(MAX(${customPropertySelectOptionsTable.displayOrder}) + 1, 0) FROM ${customPropertySelectOptionsTable} WHERE ${customPropertySelectOptionsTable.propertyDefinitionId} = ${propertyDefinitionId})`,
+    })
+    .returning();
+
+  return { option };
 }
 
 async function syncSelectOptions({

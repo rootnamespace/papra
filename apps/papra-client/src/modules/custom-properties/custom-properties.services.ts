@@ -1,5 +1,9 @@
 import type { AsDto } from '../shared/http/http-client.types';
-import type { CustomPropertyDefinition, CustomPropertyType } from './custom-properties.types';
+import type {
+  CustomPropertyDefinition,
+  CustomPropertySelectOption,
+  CustomPropertyType,
+} from './custom-properties.types';
 import { apiClient } from '../shared/http/api-client';
 import { coerceDates } from '../shared/http/http-client.models';
 
@@ -136,4 +140,22 @@ export async function deleteDocumentCustomPropertyValue({
     path: `/api/organizations/${organizationId}/documents/${documentId}/custom-properties/${propertyDefinitionId}`,
     method: 'DELETE',
   });
+}
+
+export async function addCustomPropertySelectOption({
+  organizationId,
+  propertyDefinitionId,
+  name,
+}: {
+  organizationId: string;
+  propertyDefinitionId: string;
+  name: string;
+}) {
+  const { option } = await apiClient<{ option: CustomPropertySelectOption }>({
+    path: `/api/organizations/${organizationId}/custom-properties/${propertyDefinitionId}/options`,
+    method: 'POST',
+    body: { name },
+  });
+
+  return { option };
 }

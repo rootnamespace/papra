@@ -544,6 +544,9 @@ export const translations = {
   'documents.custom-properties.user-relation-manage': 'Manage users',
   'documents.custom-properties.document-relation-manage': 'Manage documents',
   'documents.custom-properties.no-results': 'No results',
+  'documents.custom-properties.option-search-placeholder': 'Search or add an option...',
+  'documents.custom-properties.add-option': 'Add option "{{ name }}"',
+  'documents.custom-properties.add-option-error': 'Could not add the option',
 
   'documents.rename.title': 'Rename document',
   'documents.rename.form.name.label': 'Name',
