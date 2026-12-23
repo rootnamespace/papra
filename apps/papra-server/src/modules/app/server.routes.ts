@@ -2,6 +2,7 @@ import type { RouteDefinitionContext } from './server.types';
 import { registerAdminRoutes } from '../admin/admin.routes';
 import { registerApiKeysRoutes } from '../api-keys/api-keys.routes';
 import { registerCustomPropertiesRoutes } from '../custom-properties/custom-properties.routes';
+import { registerDocumentRequestsRoutes } from '../document-requests/document-requests.routes';
 import { registerDocumentShareLinksRoutes } from '../document-share-links/document-share-links.routes';
 import { registerDocumentViewsRoutes } from '../document-views/document-views.routes';
 import { registerDocumentActivityRoutes } from '../documents/document-activity/document-activity.routes';
@@ -33,6 +34,7 @@ export function registerRoutes(context: RouteDefinitionContext) {
   registerDocumentActivityRoutes(context);
   registerCustomPropertiesRoutes(context);
   registerDocumentShareLinksRoutes(context);
+  registerDocumentRequestsRoutes(context);
   registerPlanEntitlementsRoutes(context);
   registerAdminRoutes(context);
 }

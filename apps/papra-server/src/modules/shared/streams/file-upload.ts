@@ -57,7 +57,11 @@ export async function getFileStreamFromMultipartForm({
     fileStream: Readable;
     fileName: string;
     mimeType: string;
+    fields: Record<string, string>;
   }>();
+
+  // Text fields are only available when sent before the file in the form
+  const fields: Record<string, string> = {};
 
   const bb = createBusboy({
     headers,
@@ -67,6 +71,9 @@ export async function getFileStreamFromMultipartForm({
     },
     defParamCharset: 'utf8',
   })
+    .on('field', (name, value) => {
+      fields[name] = value;
+    })
     .on('file', (formFieldname, fileStream, info) => {
       // Busboy can destroy the file before the caller attaches its pipeline.
       // A later pipeline still sees the error stored on the destroyed stream.
@@ -95,6 +102,7 @@ export async function getFileStreamFromMultipartForm({
         fileStream,
         fileName: info.filename,
         mimeType: info.mimeType,
+        fields,
       });
     })
     .on('error', (error) => {

@@ -8,6 +8,10 @@ import {
   documentCustomPropertyValuesTable,
 } from '../../custom-properties/custom-properties.table';
 import { customPropertySelectOptionsTable } from '../../custom-properties/options/custom-properties-options.table';
+import {
+  documentRequestsTable,
+  documentRequestTagsTable,
+} from '../../document-requests/document-requests.table';
 import { documentShareLinksTable } from '../../document-share-links/document-share-links.table';
 import { documentsTable } from '../../documents/documents.table';
 import { intakeEmailsTable } from '../../intake-emails/intake-emails.tables';
@@ -64,6 +68,8 @@ const seedTables = {
   documentCustomPropertyValues: documentCustomPropertyValuesTable,
   documents: documentsTable,
   documentShareLinks: documentShareLinksTable,
+  documentRequests: documentRequestsTable,
+  documentRequestTags: documentRequestTagsTable,
   documentsTags: documentsTagsTable,
   intakeEmails: intakeEmailsTable,
   organizationInvitations: organizationInvitationsTable,

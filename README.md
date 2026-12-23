@@ -57,7 +57,7 @@ A live demo of the platform is available at [demo.papra.app](https://demo.papra.
 - **i18n**: Support for multiple languages.
 - **Custom properties**: Define per-organization custom properties to store additional information about documents.
 - **Document sharing**: Share documents with external users with optional expiration dates and password protection.
-- _Coming soon:_ **Document requests**: Generate upload links for people to add documents.
+- **Document requests**: Generate upload links for people to add documents, with optional password, expiration date, file limit and automatic tags.
 - _Coming maybe one day:_ **Mobile app**: Access and upload documents on the go.
 - _Coming maybe one day:_ **Desktop app**: Access and upload documents from your computer.
 - _Coming maybe one day:_ **Browser extension**: Upload documents from your browser.
