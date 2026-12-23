@@ -36,6 +36,7 @@ import { createToast } from '@/modules/ui/components/sonner';
 import { Switch, SwitchControl, SwitchThumb } from '@/modules/ui/components/switch';
 import { TextField, TextFieldRoot } from '@/modules/ui/components/textfield';
 import {
+  getDefinitionCurrencyCode,
   rawPropertyValueAsOption,
   rawPropertyValueAsOptionArray,
   rawPropertyValueAsRelatedDocumentArray,
@@ -133,8 +134,17 @@ const NumberPropertyEditor: Component<{
   value: number | null;
   onSave: (value: number | null) => void;
   isPending: boolean;
+  currencyCode?: string;
 }> = (props) => {
-  const { t } = useI18n();
+  const { t, getLocale } = useI18n();
+
+  const formatOptions = (): Intl.NumberFormatOptions | undefined =>
+    props.currencyCode ? { style: 'currency', currency: props.currencyCode } : undefined;
+
+  const formattedValue = () =>
+    props.value != null && props.currencyCode
+      ? new Intl.NumberFormat(getLocale(), formatOptions()).format(props.value)
+      : props.value;
   const [open, setOpen] = createSignal(false);
   const [draft, setDraft] = createSignal<number | undefined>(undefined);
 
@@ -174,13 +184,17 @@ const NumberPropertyEditor: Component<{
             <span class="text-muted-foreground">{t('documents.custom-properties.no-value')}</span>
           }
         >
-          <span>{props.value}</span>
+          <span>{formattedValue()}</span>
         </Show>
         <div class="i-tabler-pencil size-4 text-muted-foreground group-hover:text-foreground transition-colors flex-shrink-0" />
       </PopoverTrigger>
       <PopoverContent class="w-56 p-3">
         <div class="flex flex-col gap-2">
-          <NumberField rawValue={draft()} onRawValueChange={onChange}>
+          <NumberField
+            rawValue={draft()}
+            onRawValueChange={onChange}
+            formatOptions={formatOptions()}
+          >
             <NumberFieldGroup>
               <NumberFieldInput onKeyDown={(e) => e.key === 'Enter' && handleSave()} />
               <NumberFieldDecrementTrigger />
@@ -784,6 +798,14 @@ const PropertyValueEditor: Component<{
           value={typeof props.rawValue === 'number' ? props.rawValue : null}
           onSave={save}
           isPending={mutation.isPending}
+        />
+      </Match>
+      <Match when={props.definition.type === 'currency'}>
+        <NumberPropertyEditor
+          value={typeof props.rawValue === 'number' ? props.rawValue : null}
+          onSave={save}
+          isPending={mutation.isPending}
+          currencyCode={getDefinitionCurrencyCode({ definition: props.definition })}
         />
       </Match>
       <Match when={props.definition.type === 'date'}>

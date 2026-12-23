@@ -19,6 +19,7 @@ export const CUSTOM_PROPERTY_TYPES = {
   MULTI_SELECT: 'multi_select',
   USER_RELATION: 'user_relation',
   DOCUMENT_RELATION: 'document_relation',
+  CURRENCY: 'currency',
 } as const;
 
 export const CUSTOM_PROPERTY_TYPES_LIST = Object.values(CUSTOM_PROPERTY_TYPES);

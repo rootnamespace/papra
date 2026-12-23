@@ -474,6 +474,7 @@ export const translations = {
   'custom-properties.types.multi_select': 'Multi-select',
   'custom-properties.types.user_relation': 'User',
   'custom-properties.types.document_relation': 'Document',
+  'custom-properties.types.currency': 'Currency',
 
   'custom-properties.list.title': 'Custom Properties',
   'custom-properties.list.description':
@@ -522,6 +523,9 @@ export const translations = {
   'custom-properties.form.options.name.max-length': 'Option name must be at most 255 characters',
   'custom-properties.form.options.validation.required': 'Please add at least one option',
   'custom-properties.form.options.add': 'Add option',
+  'custom-properties.form.currency.label': 'Currency',
+  'custom-properties.form.currency.description':
+    'Amounts for this property are expressed in this currency.',
   'custom-properties.form.cancel': 'Cancel',
   'custom-properties.form.save-error':
     'An error occurred while saving the property definition. Please try again.',

@@ -39,6 +39,7 @@ const TYPE_ICON: Record<CustomPropertyType, string> = {
   multi_select: 'i-tabler-list-check',
   user_relation: 'i-tabler-user',
   document_relation: 'i-tabler-file-symlink',
+  currency: 'i-tabler-coin',
 };
 
 export const DeleteCustomPropertyButton: Component<{

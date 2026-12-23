@@ -364,10 +364,11 @@ Create a new custom property definition in the organization.
 - Required API key permissions: `custom-properties:create`
 - Body (JSON)
   - `name`: The custom property name.
-  - `type`: The custom property type (`text`, `number`, `date`, `boolean`, `select`, `multi_select`, `user_relation`, `document_relation`).
+  - `type`: The custom property type (`text`, `number`, `date`, `boolean`, `select`, `multi_select`, `user_relation`, `document_relation`, `currency`).
   - `description`: (optional) The custom property description.
   - `options`: (optional, only valid for type `select` and `multi_select`): list of options
     - `name`: Name of the option
+  - `currencyCode`: (required for type `currency`) The ISO 4217 currency code of the amounts, e.g. `EUR` or `USD`. Stored in the definition `config`.
 - Response (JSON)
   - `propertyDefinition`: The created custom property definition.
 

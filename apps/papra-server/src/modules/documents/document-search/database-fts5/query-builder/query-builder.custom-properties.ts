@@ -315,6 +315,7 @@ export function handleHasCustomPropertyFilter({
     multi_select: documentCustomPropertyValuesTable.selectOptionId,
     user_relation: documentCustomPropertyValuesTable.userId,
     document_relation: documentCustomPropertyValuesTable.relatedDocumentId,
+    currency: documentCustomPropertyValuesTable.numberValue,
   };
 
   const field = fieldByTypes[definition.type];
@@ -353,6 +354,7 @@ export function handleCustomPropertyFilter({
     case 'text':
       return handleTextPropertyFilter({ expression, definition, db });
     case 'number':
+    case 'currency':
       return handleNumberPropertyFilter({ expression, definition, db });
     case 'date':
       return handleDatePropertyFilter({ expression, definition, db, now });

@@ -13,4 +13,5 @@ export const PROPERTY_TYPE_LABEL_I18N_KEYS: Record<
   multi_select: 'custom-properties.types.multi_select',
   user_relation: 'custom-properties.types.user_relation',
   document_relation: 'custom-properties.types.document_relation',
+  currency: 'custom-properties.types.currency',
 } as const;

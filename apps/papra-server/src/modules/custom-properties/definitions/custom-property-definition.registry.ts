@@ -2,6 +2,7 @@ import type { CustomPropertyTypeDefinition } from './custom-property-definition.
 import * as v from 'valibot';
 import { createError } from '../../shared/errors/errors';
 import { booleanCustomPropertyDefinition } from './boolean/boolean.custom-property-definition';
+import { currencyCustomPropertyDefinition } from './currency/currency.custom-property-definition';
 import { dateCustomPropertyDefinition } from './date/date.custom-property-definition';
 import { documentRelationCustomPropertyDefinition } from './document-relation/document-relation.custom-property-definition';
 import { multiSelectCustomPropertyDefinition } from './multi-select/multi-select.custom-property-definition';
@@ -19,6 +20,7 @@ export const customPropertyDefinitionRegistry = {
   [multiSelectCustomPropertyDefinition.typeName]: multiSelectCustomPropertyDefinition,
   [userRelationCustomPropertyDefinition.typeName]: userRelationCustomPropertyDefinition,
   [documentRelationCustomPropertyDefinition.typeName]: documentRelationCustomPropertyDefinition,
+  [currencyCustomPropertyDefinition.typeName]: currencyCustomPropertyDefinition,
 };
 
 export const customPropertyDefinitions = Object.values(customPropertyDefinitionRegistry);

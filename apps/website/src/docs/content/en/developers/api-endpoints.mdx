@@ -235,7 +235,7 @@ Returns the definition in the `definition` field.
 
 `POST /api/organizations/:organizationId/custom-properties` · Requires `custom-properties:create`
 
-Send `name`, `type`, and an optional `description`. Supported types are `text`, `number`, `date`, `boolean`, `select`, `multi_select`, `user_relation`, and `document_relation`. For `select` or `multi_select`, include `options` with a `name` for each choice. Returns the created `propertyDefinition`.
+Send `name`, `type`, and an optional `description`. Supported types are `text`, `number`, `date`, `boolean`, `select`, `multi_select`, `user_relation`, `document_relation`, and `currency`. For `select` or `multi_select`, include `options` with a `name` for each choice. For `currency`, include an ISO 4217 `currencyCode` (for example `EUR`); it is returned in the definition's `config`, and document values are plain numbers. Returns the created `propertyDefinition`.
 
 ### Update a custom property definition
 
